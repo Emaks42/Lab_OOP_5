@@ -6,14 +6,17 @@
 #include <string>
 
 class Employee {
-    std::string name;
-    std::string department;
-    uint64_t salary;
+    std::string name_;
+    std::string department_;
+    uint64_t salary_;
     static uint64_t alive_objects_count;
 public:
+    Employee(const std::string&, const std::string&, uint64_t);
     const std::string& name() const;
     const std::string& department() const;
     uint64_t salary() const;
     bool operator<(const Employee&);
     bool operator==(const Employee&);
+    uint64_t get_alive_count() const;
+    ~Employee();
 };
