@@ -5,13 +5,15 @@
 
 class EmployeeTreeSample {
     std::unique_ptr<std::weak_ptr<Employee>> data;
-    std::size_t size;
-    std::size_t capacity;
+    std::size_t size_;
+    std::size_t capacity_;
 public:
     EmployeeTreeSample();
     EmployeeTreeSample(const EmployeeTreeSample&);
-    EmployeeTreeSample(EmployeeTreeSample&&);
+    EmployeeTreeSample(EmployeeTreeSample&&) noexcept;
     EmployeeTreeSample& operator=(EmployeeTreeSample);
-    std::weak_ptr<Employee> operator[](std::size_t);
-    bool add(std::weak_ptr<Employee>);
+    void swap(EmployeeTreeSample&);
+    std::weak_ptr<Employee> operator[](std::size_t) const;
+    void add(std::weak_ptr<Employee>);
+    std::size_t size() const;
 };

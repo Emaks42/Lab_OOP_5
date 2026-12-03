@@ -10,12 +10,12 @@ const std::string& Employee::department() const { return department_;}
 
 uint64_t Employee::salary() const { return salary_;}
 
-bool Employee::operator<(const Employee& other) {
-    return salary_ < other.salary_;
+bool operator<(const Employee& e1, const Employee& e2) {
+    return e1.salary_ < e2.salary_;
 }
 
 bool Employee::operator==(const Employee& other) {
-    return salary_ == other.salary_ && department_ == other.department_ && name_ == other.name_;
+    return !((*this) < other) && !(other < (*this));
 }
 
 uint64_t Employee::get_alive_count() const {

@@ -2,22 +2,24 @@
 
 #include <memory>
 #include "../include/employee.h"
+#include "../include/employee_tree_sample.h"
+#include "../include/criterion.h"
 
 struct Node;
 
 class EmployeeTree {
     Node root;
-    unsigned int size;
+    std::size_t size_;
 public:
     EmployeeTree();
     EmployeeTree(const EmployeeTree&) = delete;
     EmployeeTree& operator=(const EmployeeTree&) = delete;
-    EmployeeTree(EmployeeTree&&);
-    EmployeeTree& operator=(EmployeeTree&&);
+    EmployeeTree(EmployeeTree&&) noexcept;
+    EmployeeTree& operator=(EmployeeTree&&) noexcept;
     ~EmployeeTree();
-    unsigned int height() const;
-    unsigned int size() const;
+    inline std::size_t height() const;
+    inline std::size_t size() const;
     bool add(const Employee&);
-    std::weak_ptr<Employee> search(uint64_t salary);
-    
+    std::weak_ptr<Employee> search(const Employee&) const;
+    EmployeeTreeSample select(const Criterion&) const;
 };

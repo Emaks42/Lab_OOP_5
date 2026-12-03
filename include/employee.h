@@ -15,8 +15,8 @@ public:
     const std::string& name() const;
     const std::string& department() const;
     uint64_t salary() const;
-    bool operator<(const Employee&);
     bool operator==(const Employee&);
     uint64_t get_alive_count() const;
     ~Employee();
+    friend bool operator<(const Employee&, const Employee&);
 };
