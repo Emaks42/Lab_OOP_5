@@ -4,7 +4,7 @@
 #include <memory>
 
 class EmployeeTreeSample {
-    std::unique_ptr<std::weak_ptr<Employee>> data;
+    std::unique_ptr<std::weak_ptr<Employee>[]> data;
     std::size_t size_;
     std::size_t capacity_;
 public:
@@ -13,7 +13,8 @@ public:
     EmployeeTreeSample(EmployeeTreeSample&&) noexcept;
     EmployeeTreeSample& operator=(EmployeeTreeSample);
     void swap(EmployeeTreeSample&);
-    std::weak_ptr<Employee> operator[](std::size_t) const;
+    Employee operator[](std::size_t) const;
+    Employee& operator[](std::size_t);
     void add(std::weak_ptr<Employee>);
     std::size_t size() const;
 };

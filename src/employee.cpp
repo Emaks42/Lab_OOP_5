@@ -1,5 +1,7 @@
 #include "../include/employee.h"
 
+uint64_t Employee::alive_objects_count = 0;
+
 Employee::Employee(const std::string& _name, const std::string& _department, uint64_t _salary): name_(_name), department_(_department), salary_(_salary) {
     alive_objects_count++;
 }
@@ -14,11 +16,11 @@ bool operator<(const Employee& e1, const Employee& e2) {
     return e1.salary_ < e2.salary_;
 }
 
-bool Employee::operator==(const Employee& other) {
+bool Employee::operator==(const Employee& other) const {
     return !((*this) < other) && !(other < (*this));
 }
 
-uint64_t Employee::get_alive_count() const {
+uint64_t Employee::get_alive_count() {
     return alive_objects_count;
 }
 

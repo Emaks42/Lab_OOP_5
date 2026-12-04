@@ -1,12 +1,12 @@
 #include "../include/employee_tree_sample.h"
 
-EmployeeTreeSample::EmployeeTreeSample(): size_(0), capacity_(0), data(nullptr) {}
+EmployeeTreeSample::EmployeeTreeSample(): data(nullptr), size_(0), capacity_(0) {}
 
 EmployeeTreeSample::EmployeeTreeSample(const EmployeeTreeSample& other) {
     if (other.data == data) {
         return;
     }
-    auto new_data = std::make_unique<std::weak_ptr<Employee>>(other.capacity_);
+    auto new_data = std::make_unique<std::weak_ptr<Employee>[]>(other.capacity_);
     for (std::size_t i{}; i < other.size_; ++i) {
         new_data.get()[i] = other.data.get()[i];
     }
@@ -40,11 +40,26 @@ EmployeeTreeSample& EmployeeTreeSample::operator=(EmployeeTreeSample other) {
     return *this;
 }
 
-std::weak_ptr<Employee> EmployeeTreeSample::operator[](std::size_t pos) const {
+Employee EmployeeTreeSample::operator[](std::size_t pos) const {
     if (pos > size_) {
         throw std::out_of_range("Out of bounds in EmployeeTreeSample");
     }
-    return data.get()[pos];
+    auto result = data.get()[pos].lock();
+    if (result) {
+        return *result;
+    }
+    throw std::invalid_argument("Weak ptr expired");
+}
+
+Employee& EmployeeTreeSample::operator[](std::size_t pos) {
+    if (pos > size_) {
+        throw std::out_of_range("Out of bounds in EmployeeTreeSample");
+    }
+    auto result = data.get()[pos].lock();
+    if (result) {
+        return *result;
+    }
+    throw std::invalid_argument("Weak ptr expired");
 }
 
 inline std::size_t EmployeeTreeSample::size() const {return size_;}
@@ -56,7 +71,7 @@ void EmployeeTreeSample::add(std::weak_ptr<Employee> value) {
         } else {
             capacity_ *= 2;
         }
-        auto new_data = std::make_unique<std::weak_ptr<Employee>>(capacity_);
+        auto new_data = std::make_unique<std::weak_ptr<Employee>[]>(capacity_);
         for (std::size_t i{}; i < size_; ++i) {
             new_data.get()[i] = data.get()[i];
         }

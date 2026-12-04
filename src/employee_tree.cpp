@@ -1,17 +1,11 @@
 #include "../include/employee_tree.h"
-
-struct Node {
-    std::shared_ptr<Employee> data;
-    std::unique_ptr<Node> l;
-    std::unique_ptr<Node> r;
-    std::size_t h;
-};
+#include <iostream>
 
 EmployeeTree::EmployeeTree(): size_(0) {
     root = Node{nullptr, nullptr, nullptr, 0};
 }
 
-EmployeeTree::EmployeeTree(EmployeeTree&& other) {
+EmployeeTree::EmployeeTree(EmployeeTree&& other) noexcept {
     if (other.root.l == root.l && other.root.r == root.r && (*(other.root.data)) == (*(root.data))) {
         return;
     }
@@ -24,7 +18,7 @@ EmployeeTree::EmployeeTree(EmployeeTree&& other) {
     other.size_ = 0;
 }
 
-EmployeeTree& EmployeeTree::operator=(EmployeeTree&& other) {
+EmployeeTree& EmployeeTree::operator=(EmployeeTree&& other) noexcept {
     if (other.root.l == root.l && other.root.r == root.r && (*(other.root.data)) == (*(root.data))) {
         return *this;
     }
@@ -38,9 +32,9 @@ EmployeeTree& EmployeeTree::operator=(EmployeeTree&& other) {
     return *this;
 }
 
-inline std::size_t EmployeeTree::height() const {return root.h;}
-
-inline std::size_t EmployeeTree::size() const {return size_;}
+uint64_t get_h(std::unique_ptr<Node>& n) {
+    return n != nullptr ? n.get()->h : 0;
+}
 
 bool add_node(Node& cur, const Employee& data_) {
     if ((*cur.data) < data_) {
@@ -48,11 +42,12 @@ bool add_node(Node& cur, const Employee& data_) {
             Node new_node = {nullptr, nullptr, nullptr, 1};
             auto new_data = std::make_shared<Employee>(data_);
             new_node.data = std::move(new_data);
-            cur.l = std::make_unique<Node>(new_node);
+            cur.l = std::make_unique<Node>(std::move(new_node));
+            cur.h = std::max(get_h(cur.r), get_h(cur.l)) + 1;
             return true;
         } else {
             bool res = add_node(*cur.l, data_);
-            cur.h += res;
+            cur.h = std::max(get_h(cur.r), get_h(cur.l)) + 1;
             return res;
         }
     } else if (data_ < (*cur.data)) {
@@ -60,11 +55,12 @@ bool add_node(Node& cur, const Employee& data_) {
             Node new_node = {nullptr, nullptr, nullptr, 1};
             auto new_data = std::make_shared<Employee>(data_);
             new_node.data = std::move(new_data);
-            cur.r = std::make_unique<Node>(new_node);
+            cur.r = std::make_unique<Node>(std::move(new_node));
+            cur.h = std::max(get_h(cur.r), get_h(cur.l)) + 1;
             return true;
         } else {
             bool res = add_node(*cur.r, data_);
-            cur.h += res;
+            cur.h = std::max(get_h(cur.r), get_h(cur.l)) + 1;
             return res;
         }
     }
@@ -84,7 +80,7 @@ bool EmployeeTree::add(const Employee& data_) {
     return res;
 }
 
-std::weak_ptr<Employee> search_node(Node& cur, const Employee& target) {
+std::weak_ptr<Employee> search_node(const Node& cur, const Employee& target) {
     if ((*cur.data) == target) {
         return std::weak_ptr<Employee>(cur.data);
     } else if ((*cur.data) < target) {
@@ -108,7 +104,7 @@ std::weak_ptr<Employee> EmployeeTree::search(const Employee& target) const {
     return res;
 }
 
-void node_select(Node& cur, EmployeeTreeSample& sample, const Criterion& crit) {
+void node_select(const Node& cur, EmployeeTreeSample& sample, const Criterion& crit) {
     if (crit.check_record(cur.data)) {
         sample.add(cur.data);
     }
