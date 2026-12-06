@@ -26,6 +26,7 @@ public:
     inline std::size_t height() const {return root.h;}
     inline std::size_t size() const {return size_;}
     bool add(const Employee&);
+    bool remove(const Employee&);
     std::weak_ptr<Employee> search(const Employee&) const;
-    EmployeeTreeSample select(const Criterion&) const;
+    EmployeeTreeSample select(const Criterion&, bool) const;
 };

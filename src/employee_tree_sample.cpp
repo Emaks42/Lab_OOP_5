@@ -52,17 +52,14 @@ Employee EmployeeTreeSample::operator[](std::size_t pos) const {
 }
 
 Employee& EmployeeTreeSample::operator[](std::size_t pos) {
-    if (pos > size_) {
+    if (pos >= size_) {
         throw std::out_of_range("Out of bounds in EmployeeTreeSample");
     }
-    auto result = data.get()[pos].lock();
-    if (result) {
-        return *result;
+    if (!data.get()[pos].expired()) {
+        return *data.get()[pos].lock();
     }
     throw std::invalid_argument("Weak ptr expired");
 }
-
-inline std::size_t EmployeeTreeSample::size() const {return size_;}
 
 void EmployeeTreeSample::add(std::weak_ptr<Employee> value) {
     if (size_ == capacity_) {

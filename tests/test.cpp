@@ -3,7 +3,6 @@
 #include "../include/employee_tree.h"
 #include "../include/employee_tree_sample.h"
 #include "../include/criterion.h"
-#include <iostream>
 
 TEST(EmployeeCreationTests, EmployeeCreationTestBase)
 {
@@ -58,6 +57,16 @@ TEST(EmployeeTreeCreationTests, EmployeeTreeCreationTestBase)
     ASSERT_TRUE(t.size() == 0);
 }
 
+TEST(EmployeeTreeCreationTests, EmployeeTreeCreationTestCountCleaning)
+{
+    {
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments", 104);
+    t.add(e1);
+    }
+    ASSERT_TRUE(Employee::get_alive_count() == 0);
+}
+
 TEST(EmployeeTreeAddTests, EmployeeTreeAddTestBase)
 {
     EmployeeTree t;
@@ -93,7 +102,7 @@ TEST(EmployeeTreeAddTests, EmployeeTreeAddTestDuplicate)
     ASSERT_TRUE(t.size() == 1);
 }
 
-TEST(EmployeeTreeSearchTests, EmployeeTreeAddTestBase)
+TEST(EmployeeTreeSearchTests, EmployeeTreeSearchTestBase)
 {
     EmployeeTree t;
     Employee e1 = Employee("testi1", "payments", 104);
@@ -106,7 +115,7 @@ TEST(EmployeeTreeSearchTests, EmployeeTreeAddTestBase)
     ASSERT_TRUE(res.lock().get()->name() == "testi1");
 }
 
-TEST(EmployeeTreeSearchTests, EmployeeTreeAddTestNoexist)
+TEST(EmployeeTreeSearchTests, EmployeeTreeSearchTestNoexist)
 {
     EmployeeTree t;
     Employee e1 = Employee("testi1", "payments", 104);
@@ -115,4 +124,143 @@ TEST(EmployeeTreeSearchTests, EmployeeTreeAddTestNoexist)
     auto res = t.search(e2);
     ASSERT_TRUE(res.expired());
     ASSERT_TRUE(res.lock() == nullptr);
+}
+
+TEST(EmployeeTreeSearchTests, EmployeeTreeSearchTestDelete)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments", 104);
+    ASSERT_TRUE(t.add(e1));
+    auto res = t.search(e1);
+    ASSERT_TRUE(t.remove(e1));
+    ASSERT_TRUE(res.expired());
+    ASSERT_TRUE(res.lock() == nullptr);
+}
+
+TEST(EmployeeTreeRemoveTests, EmployeeTreeRemoveTestBase)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    ASSERT_TRUE(t.remove(e3));
+    ASSERT_TRUE(t.height() == 2);
+    ASSERT_TRUE(t.size() == 2);
+    ASSERT_TRUE(Employee::get_alive_count() == 5);
+}
+
+TEST(EmployeeTreeRemoveTests, EmployeeTreeRemoveTestRoot)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    ASSERT_TRUE(t.remove(e1));
+    ASSERT_TRUE(t.height() == 2);
+    ASSERT_TRUE(t.size() == 2);
+    ASSERT_TRUE(Employee::get_alive_count() == 5);
+}
+
+TEST(EmployeeTreeRemoveTests, EmployeeTreeRemoveTestTwoChilds)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 106);
+    Employee e3 = Employee("testi1", "payments2", 102);
+    Employee e4 = Employee("testi1", "payments2", 101);
+    Employee e5 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    ASSERT_TRUE(t.add(e4));
+    ASSERT_TRUE(t.add(e5));
+    ASSERT_TRUE(t.remove(e3));
+    ASSERT_TRUE(t.height() == 3);
+    ASSERT_TRUE(t.size() == 4);
+    ASSERT_TRUE(Employee::get_alive_count() == 9);
+}
+
+TEST(EmployeeTreeRemoveTests, EmployeeTreeRemoveTestNoexist)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.size() == 2);
+    ASSERT_TRUE(!t.remove(e3));
+    ASSERT_TRUE(t.height() == 2);
+    ASSERT_TRUE(t.size() == 2);
+}
+
+TEST(EmployeeTreeSamplingTests, EmployeeTreeSamplingTestBase)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    DepartmentCriterion d{"payments1"};
+    EmployeeTreeSample res = t.select(d, false);
+    ASSERT_TRUE(res.size() == 2);
+    ASSERT_TRUE(res[0] == e1);
+    ASSERT_TRUE(res[1] == e2);
+}
+
+TEST(EmployeeTreeSamplingTests, EmployeeTreeSamplingTestReverse)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    ASSERT_TRUE(t.size() == 3);
+    ASSERT_TRUE(t.height() == 2);
+    DepartmentCriterion d{"payments1"};
+    EmployeeTreeSample res = t.select(d, true);
+    ASSERT_TRUE(res.size() == 2);
+    ASSERT_TRUE(res[0] == e2);
+    ASSERT_TRUE(res[1] == e1);
+    ASSERT_TRUE(t.size() == 3);
+    ASSERT_TRUE(t.height() == 2);
+}
+
+TEST(EmployeeTreeSamplingTests, EmployeeTreeSamplingTestNoexist)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    DepartmentCriterion d{"payments3"};
+    EmployeeTreeSample res = t.select(d, true);
+    ASSERT_TRUE(res.size() == 0);
+}
+
+TEST(EmployeeTreeSamplingTests, EmployeeTreeSamplingTestDelete)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    DepartmentCriterion d{"payments1"};
+    EmployeeTreeSample res = t.select(d, false);
+    ASSERT_TRUE(t.remove(e2));
+    EXPECT_THROW(res[1], std::invalid_argument);
 }

@@ -16,5 +16,5 @@ public:
     Employee operator[](std::size_t) const;
     Employee& operator[](std::size_t);
     void add(std::weak_ptr<Employee>);
-    std::size_t size() const;
+    inline std::size_t size() const {return size_;}
 };
