@@ -16,8 +16,8 @@ public:
     Employee(const std::string&, const std::string&, uint64_t);
     Employee(const Employee&);
     Employee& operator=(const Employee&) = default;
-    Employee(Employee&&);
-    Employee& operator=(Employee&&) = default;
+    Employee(Employee&&) noexcept;
+    Employee& operator=(Employee&&) noexcept = default;
     const std::string& name() const;
     const std::string& department() const;
     uint64_t salary() const;

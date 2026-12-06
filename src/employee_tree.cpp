@@ -111,6 +111,7 @@ bool remove_node(Node& cur, Node& prev, const Employee& data_) {
     }
     if (cur.l && cur.r) {
         Employee found = rm_r_l_node(cur, *cur.r, true);
+        *cur.data.get() = found;
     } else if (cur.l) {
         if (*(*prev.l).data.get() == *cur.data.get()) {
             prev.l = std::move(cur.l);

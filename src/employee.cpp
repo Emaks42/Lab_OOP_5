@@ -23,7 +23,7 @@ Employee::Employee(const Employee& other) {
     alive_objects_count++;
 }
 
-Employee::Employee(Employee&& other) {
+Employee::Employee(Employee&& other) noexcept {
     if (other == *this) {
         return;
     }

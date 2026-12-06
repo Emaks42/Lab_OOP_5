@@ -264,3 +264,38 @@ TEST(EmployeeTreeSamplingTests, EmployeeTreeSamplingTestDelete)
     ASSERT_TRUE(t.remove(e2));
     EXPECT_THROW(res[1], std::invalid_argument);
 }
+
+TEST(EmployeeTreeSampleTests, EmployeeTreeSampleTestCopy)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    DepartmentCriterion d{"payments1"};
+    EmployeeTreeSample res = t.select(d, false);
+    EmployeeTreeSample res_copy(res);
+    ASSERT_TRUE(res_copy.size() == 2);
+    ASSERT_TRUE(res_copy[0] == e1);
+    ASSERT_TRUE(res_copy[1] == e2);
+}
+
+TEST(EmployeeTreeSampleTests, EmployeeTreeSampleTestMove)
+{
+    EmployeeTree t;
+    Employee e1 = Employee("testi1", "payments1", 104);
+    Employee e2 = Employee("testi1", "payments1", 105);
+    Employee e3 = Employee("testi1", "payments2", 103);
+    ASSERT_TRUE(t.add(e1));
+    ASSERT_TRUE(t.add(e2));
+    ASSERT_TRUE(t.add(e3));
+    DepartmentCriterion d{"payments1"};
+    EmployeeTreeSample res = t.select(d, false);
+    EmployeeTreeSample res_move(std::move(res));
+    ASSERT_TRUE(res_move.size() == 2);
+    ASSERT_TRUE(res_move[0] == e1);
+    ASSERT_TRUE(res_move[1] == e2);
+    ASSERT_TRUE(res.size() == 0);
+}
